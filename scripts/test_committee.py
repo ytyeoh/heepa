@@ -9,6 +9,11 @@ class CommitteeTests(unittest.TestCase):
     def test_public_projection(self):
         result = validate({"members": [{"name": "测试 Member", "title": "会长 PRESIDENT", "photo_url": "https://example.org/photo.png", "email": "private", "ic": "private"}]})
         self.assertEqual(set(result["members"][0]), {"name", "title", "photo_url"})
+    def test_versioned_photo_url_accepted_and_http_rejected(self):
+        url = "https://backend.example.org/api/committee-photo/7?v=0123456789abcdef"
+        self.assertEqual(validate({"members": [{"name": "A", "title": "T", "photo_url": url}]})["members"][0]["photo_url"], url)
+        with self.assertRaises(ValueError):
+            validate({"members": [{"name": "A", "title": "T", "photo_url": "http://backend.example.org/p"}]})
     def test_failed_build_restores_snapshot(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

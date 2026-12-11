@@ -42,6 +42,9 @@ timeout = "1200s" # Or "120s"
   url = "committee/current"
 
 [params]
+    # Set once to the approved HTTPS backend /api/committee/TERM URL.
+    # Live mode updates on page load and every minute, without site rebuilds.
+    committeeApi = ""
     # A "copyright"-line to be added at the bottom of the page.
     # Hint: Markdown is supported in here as well. So you may e.g. add a link to your legal imprint-page.
     copyright = "© Copyright   | 恒毅校友会"
