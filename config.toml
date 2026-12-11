@@ -39,7 +39,7 @@ timeout = "1200s" # Or "120s"
   name = "理事"
   weight = 50
   identifier = "committee"
-  url = "committee/28"
+  url = "committee/current"
 
 [params]
     # A "copyright"-line to be added at the bottom of the page.

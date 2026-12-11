@@ -22,13 +22,29 @@
 					<section id="Projects"
 					    class="w-fit mx-auto grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2 justify-items-center justify-center gap-y-20 gap-x-14 mt-10 mb-5">
 					    {{ $th := .Params.th }}
-					    {{ range .Params.members  }}
+					    {{ $members := .Params.members }}
+                        {{ if .Params.committee_feed }}
+                          {{ $members = slice }}
+                          {{ with site.Data.committee_current }}
+                            {{ $members = .members }}
+                            <p>第 {{ .term }} 届</p>
+                          {{ else }}
+                            <p>现届名单更新中。<a href="{{ "committee/28/" | relURL }}">查看第二十八届理事会</a></p>
+                          {{ end }}
+                        {{ end }}
+                        {{ range $members }}
 					    <!--   ✅ members - Starts Here 👇 -->
 					    <div class="w-72 bg-white shadow-md rounded-xl duration-500 hover:scale-105 hover:shadow-xl" data-aos="flip-left"
      data-aos-easing="ease-out-cubic"
      data-aos-duration="2000">
 					        
-					            <img src="/images/{{ $th }}/committee/{{ .img }}"
+					            {{ $photo := "images/Heepa-Logo.png" | relURL }}
+                        {{ if $.Params.committee_feed }}
+                          {{ with .photo_url }}{{ $photo = . }}{{ end }}
+                        {{ else }}
+                          {{ $photo = printf "/images/%v/committee/%s" $th .img }}
+                        {{ end }}
+                        <img src="{{ $photo }}"
 					                    alt="{{ .name }}" class="h-80 w-72 object-cover rounded-t-xl" />
 					            <div class="px-4 py-3 w-72">
 					                <span class="text-gray-400 mr-3 uppercase text-xs">{{ .address }}</span>
