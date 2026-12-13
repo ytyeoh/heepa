@@ -8,10 +8,8 @@
         end }} {{ with .Params.header_tagline_paragraph }} {{- partial
         "header/tagline_paragraph.html" . -}} {{ end }}
         <div class="flex mt-6 justify-start md:justify-center">
-          {{ with .Params.header_button_cta }} {{- partial
-          "header/button_cta.html" . -}} {{ end }} {{ with
-          .Params.header_button_more }} {{- partial "header/button_more.html" .
-          -}} {{ end }}
+          {{ with .Params.header_button_more }} {{- partial
+          "header/button_more.html" . -}} {{ end }}
         </div>
       </div>
       {{ with .Params.teaser_image }} {{- partial "header/teaser_image.html" .
