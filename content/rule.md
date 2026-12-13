@@ -1,9 +1,7 @@
 ---
 header_brand: "恒毅校友会章程"
-
-
-
 ---
+
 ## 章节 1: 总纲
 
 1.1 名称 ： 本会定名为《 恒毅校友会》 ,英文名为 Heng Ee Ex-Pupils Association 简称为《 HEEPA 》。
@@ -138,7 +136,10 @@ header_brand: "恒毅校友会章程"
 **注：本章程原本为英文本，文如有丌恰之处而引起误会，将以英文本为依归。**
 
 ---
+
 # RULES & CONSTITUTIONS OF HENG EE EX-PUPILS ASSOCIATION
+
+<!-- prettier-ignore -->
 ## CHAPTER  1: GENERAL
 
 1.1 Name : The Association shall be known as Heng Ee Ex-Pupils Association. It shall be referred to hereinafter as “HEEPA”.
@@ -147,6 +148,7 @@ header_brand: "恒毅校友会章程"
 
 1.3 Objects : To unite all ex-students of Heng Ee School, to promote unity and render mutual aid and to protect jointly the prestige and interest of the Alma Mater.
 
+<!-- prettier-ignore -->
 ## CHAPTER  2: MEMBERSHIP
 
 2.1 Membership: There shall be two types of membership, Ordinary Members and Life Members.
@@ -155,6 +157,7 @@ header_brand: "恒毅校友会章程"
 
 2.3 Application for membership: Application for membership shall be made in writing in such prescribed form and shall be recommended by a member and shall forward to the Hon. Secretary with the entrance fee, who shall submit the application to the Executive Council for approval. The decision of the Executive Council in this matter shall be final.
 
+<!-- prettier-ignore -->
 ## CHAPTER  3: FEES, OBLIGATION & PRIVILEGES OF MEMBERS
 
 3.1 Member’s fees for Ordinary Members shall be RM30.00 only, for Life Members shall be RM100.00 only.
@@ -166,6 +169,7 @@ To attend meeting.
 To love and protect the interest of the HEEPA
 3.3 Every member shall enjoy the facilities that the association provides from time to time. But only life member have the right to elect, to be elected and also to make proposal and vote at meeting.
 
+<!-- prettier-ignore -->
 ## CHAPTER  4: ORGANISATION
 
 4.1 The supreme authority of the HEEPA shall be vested in the Annual General Meeting. The Annual General Meeting shall be held in before 1st May of each year. At least 30 of the life members must be present at an annual general meeting for its proceedings to be valid and to constitute a quorum.
@@ -197,6 +201,7 @@ For the holding of Executive Council Meeting, 3 days notice shall be given in th
 
 4.12 The Executive Council shall have the rights to employ or appoint person in-charge of general affairs.
 
+<!-- prettier-ignore -->
 ## CHAPTER  5: POWER AND DUTIES
 
 5.1 The power and duties of the Annual General Meeting shall be as follows:-
@@ -228,6 +233,7 @@ To co-ordinate the activities.
 
 5.9 Only for at least a year and a day of a qualified life member have the rights to contesting the Executive Council members. Any Executive Council member who fails to attend three consecutive meetings of the Executive Council without satisfactory explanation shall be deemed to have tendered resignation and shall be replaced by a member appointed by the Executive Council. Such member shall be disqualified from contesting in the next election of office bearer.
 
+<!-- prettier-ignore -->
 ## CHAPTER  6: FINANCIAL PROVISIONS
 
 6.1 The Financial year of the HEEPA shall begin on 1st January and end on 31st December annually.
@@ -240,6 +246,7 @@ To co-ordinate the activities.
 
 6.5 The Hon. Secretary shall be authorized to expend up to RM1,000.00 only. Expenditure exceeding RM 1000.00 but not exceeding RM5,000.00 shall be jointly authorized by President, the Hon. Secretary and the Hon. Treasurer. Expenditure exceeding RM5,000.00 but less than RM50,000.00 shall be sanctioned by the Executive Council at a meeting. Expenditure exceeding RM50,000.00 shall have to be sanctioned by the Annual General Meeting.
 
+<!-- prettier-ignore -->
 ## CHAPTER  7: ADMINISTRATION OF PROPERTY
 
 7.1 All immovable property whatsoever belong to the HEEPA will be registered under the name of the HEEPA. The President, the Hon. Secretary and the Hon. Treasurer who are so elected serving the HEEPA will act as Property Officers in according with section 9(b) of the Societies Act, 1966. Their appointments must be authenticated by a certificate of the Registrar of Societies and sealed with the seal of the HEEPA.
@@ -248,6 +255,7 @@ To co-ordinate the activities.
 
 7.3 The Property Officers will serve during the term of tenure. Should any of the Property Officers resignation, death or removal, the vacancy shall be filled by the designation from Management Council until a new Property Officers shall have been appointed by a General Meeting.
 
+<!-- prettier-ignore -->
 ## CHAPTER  8: PROHIBITIONS AND PENALTY
 
 8.1 No member shall be allowed to do any unlawful act in the name of the HEEPA.
@@ -260,12 +268,14 @@ To act in such a manner as to encroach on freedom, prestige or rights of other p
 Other unlawful acts or deeds
 8.3 Any member is found violating the Rules of HEEPA or guilty of misconduct insomuch as to injure the prestige and interest of the HEEPA, he/she shall be warned by the Executive Council by virtue of a resolution to this effect. If he/she did not rectify his error, the Executive Council shall decide at a meeting to nullify his/her membership. There shall be no refund of entrance Fees or special donation whatsoever to be made to such member.
 
+<!-- prettier-ignore -->
 ## CHAPTER  9: MISCELLANEOUS
 
 9.1 If there are any defects in the Rules of the HEEPA, they shall be amended at the Annual General Meeting. No amendments or additions to the Rules shall be enforced without prior approval of the Registrar of Societies.
 
 9.2 The decision of the HEEPA or the Executive Council on the affairs of the HEEPA shall be final and conclusive and such decision shall not be challenged, appealed against, reviewed, quashed or called in question in any court on any ground.
 
+<!-- prettier-ignore -->
 ## CHAPTER  10: DISSOLUTION
 
 10.1 The HEEPA shall not be dissolved unless a resolution to this effect shall have been passed by not less than three fifth (3/5) of the total membership in an Annual General Meeting which has been specially convened for the purpose.

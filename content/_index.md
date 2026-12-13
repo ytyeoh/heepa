@@ -13,7 +13,11 @@ header_button_more:
 
 # 恒毅校友们的桥梁
 
+<!-- prettier-ignore-start -->
+
 回想当年1969年期间，一群恒毅中学的同学们理解到毕业后，劳燕分飞，各奔前程，彼此之间也慢慢失去联络。为了毕业后大家能继续互相联络，交流，照顾，成立校友会的念头，油然而生。并于当年召集一群热心校友们商议，即席成立了筹备委员会，进行筹备成立校友会任务。在筹委们的努力奔波下，校友会终于在1969年9月24日顺利成立了恒毅校友会。
+
+<!-- prettier-ignore-end -->
 
 回首过来，校友会历尽沧桑，但在母校及校友们的鼓励与支持下，我们仍以稳健的步伐在艰难的道路上，向前迈进，逐使会务得以蒸蒸日上，受各界所瞩目。我们抱着团结校友们的力量，发挥饮水思源的精神，来回馈母校当年培育之恩，进而能协助维护及发展母校为这任重道远的事业。
 
@@ -22,9 +26,7 @@ header_button_more:
 ---
 
 # 联络我们
+
 {{< sign_up id="contact-form" placeholder_name="Name" placeholder_email="Email Address" placeholder_message="Message" button_label="Send ✉️">}}
 
-
-
 ---
-
