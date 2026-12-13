@@ -3,12 +3,17 @@
  * - Missing or non-HTTPS photos fall back to the association logo.
  * - Re-renders only when the feed changes; skips polling while the tab is hidden.
  * - A failed refresh keeps the last valid list; if nothing loaded yet, an error notice is shown.
+ * - Overlapping refreshes are ordered: each request gets a sequence number and a response is
+ *   applied only if no newer request has already been applied, so a slow older response can
+ *   never overwrite newer (e.g. withdrawn) data.
  */
 (() => {
   const root = document.getElementById("committee-live");
   if (!root) return;
   const fallback = root.dataset.fallback || "";
   let last = null;
+  let issued = 0;
+  let applied = 0;
 
   function safePhoto(value) {
     if (typeof value !== "string" || !value) return fallback;
@@ -57,6 +62,7 @@
 
   async function refresh() {
     if (document.hidden && last !== null) return;
+    const seq = ++issued;
     try {
       const endpoint = new URL(root.dataset.endpoint);
       if (endpoint.protocol !== "https:") throw new Error("HTTPS required");
@@ -82,6 +88,8 @@
           photo_url: safePhoto(member.photo_url),
         };
       });
+      if (seq < applied) return; // a newer response was already applied
+      applied = seq;
       const key = JSON.stringify(members);
       if (key === last) return;
       last = key;

@@ -68,7 +68,8 @@
                       $.Params.committee_feed }}
                       <img
                         src="{{ $photo }}"
-                        onerror="this.onerror=null;this.src={{ `images/Heepa-Logo.png` | relURL }}"
+                        data-fallback="{{ `images/Heepa-Logo.png` | relURL }}"
+                        onerror="this.onerror=null;this.src=this.dataset.fallback"
                         alt="{{ .name }}"
                         class="h-80 w-72 object-cover rounded-t-xl"
                       />
