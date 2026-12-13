@@ -34,3 +34,9 @@ h4{
     width: 100%;    /* Make images responsive */
     object-fit: cover;  /* Crop images to fill the space while maintaining aspect ratio */
 }
+
+/* AOS zoom-out scales <main> to 1.2x, which widened the page and caused horizontal scroll. */
+html,
+body {
+  overflow-x: clip;
+}
