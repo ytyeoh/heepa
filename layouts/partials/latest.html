@@ -1,47 +1,53 @@
 <section id="latest" class="w-full max-w-screen-xl mx-auto">
   <div class="px-6">
-    <div id="content-wrapper" class="min-h-screen w-full sm:max-w-2xl max-w-3xl mx-auto">
+    <div
+      id="content-wrapper"
+      class="min-h-screen w-full sm:max-w-2xl max-w-3xl mx-auto"
+    >
       <div class="container my-12 mx-auto px-4 md:px-4">
-      	<h3 class="font-2xl" data-aos="zoom-in" data-aos-once="false">活动</h3>
-		    <div class="flex flex-wrap -mx-1 lg:-mx-4">
-		    	{{ range (where .Site.RegularPages "Section" "activities") }}
-		        <!-- Column -->
-		        <!-- lg:my-4 lg:px-4 lg:w-1/3 -->
-		        <div class="my-1 px-1 w-full md:w-1/2 ">
+        <h3 class="font-2xl" data-aos="zoom-in" data-aos-once="false">活动</h3>
+        <div class="flex flex-wrap -mx-1 lg:-mx-4">
+          {{ range (where .Site.RegularPages "Section" "activities") }}
+          <!-- Column -->
+          <!-- lg:my-4 lg:px-4 lg:w-1/3 -->
+          <div class="my-1 px-1 w-full md:w-1/2">
+            <!-- Article -->
+            <article class="overflow-hidden rounded-lg shadow-lg">
+              <a href="{{ .RelPermalink }}" class="max-h-24 overflow-y-hidden">
+                <img
+                  alt="images{{ .Params.img }}"
+                  class="block fixed-image"
+                  src='images/{{ time.Format "2006" .Date }}/news/{{ time.Format "1/2" .Date }}/{{ .Params.img }}'
+                />
+              </a>
 
-		            <!-- Article -->
-		            <article class="overflow-hidden rounded-lg shadow-lg">
+              <header
+                class="flex items-center justify-between leading-tight p-2 md:p-4"
+              >
+                <h1 class="text-lg">
+                  <a
+                    class="no-underline hover:underline text-black"
+                    href="{{ .RelPermalink }}"
+                  >
+                    {{ .Title }}
+                  </a>
+                </h1>
+              </header>
 
-		                <a href="{{ .RelPermalink }}" class="max-h-24 overflow-y-hidden">
-		                	
-		                		
-		                    <img alt="images{{ .Params.img }}" class=" block fixed-image" src='images/{{ time.Format "2006" .Date }}/news/{{ time.Format "1/2" .Date }}/{{ .Params.img }}'>
-		                </a>
-
-		                <header class="flex items-center justify-between leading-tight p-2 md:p-4">
-		                    <h1 class="text-lg">
-		                        <a class="no-underline hover:underline text-black" href="{{ .RelPermalink }}">
-		                            {{ .Title }}
-		                        </a>
-		                    </h1>
-		                    
-		                </header>
-
-		                <footer class="flex items-center justify-between leading-none p-2 md:p-4">
-		                    <p class="text-grey-darker text-sm">
-		                        {{ time.Format "2 Jan 2006" .Date }}
-		                    </p>
-		                </footer>
-
-		            </article>
-		            <!-- END Article -->
-
-		        </div>
-		        <!-- END Column -->
-	        {{ end }}
-		    </div>
-			</div>
+              <footer
+                class="flex items-center justify-between leading-none p-2 md:p-4"
+              >
+                <p class="text-grey-darker text-sm">
+                  {{ time.Format "2 Jan 2006" .Date }}
+                </p>
+              </footer>
+            </article>
+            <!-- END Article -->
+          </div>
+          <!-- END Column -->
+          {{ end }}
+        </div>
+      </div>
     </div>
   </div>
 </section>
-

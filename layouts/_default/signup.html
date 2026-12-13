@@ -4,39 +4,40 @@
   <body>
     {{- block "main" . }}{{- end }}
     <main id="committee" class="w-full max-w-screen-xl mx-auto">
-    <div class="px-6">
-      <div
-        id="content-wrapper"
-        class="min-h-screen w-full  mx-auto"
-      >
-        <div id="content">
-          <div class="flex">
-            <div class="pb-16 w-full pt-12">
-              <div class="">
-          <div class="text-center p-10">
-              <h1 class="font-bold text-4xl mb-4">{{ .Params.title }}</h1>
-              <h1 class="text-3xl">{{ .Params.subtitle }}</h1>
-          </div>
-          
-          
+      <div class="px-6">
+        <div id="content-wrapper" class="min-h-screen w-full mx-auto">
+          <div id="content">
+            <div class="flex">
+              <div class="pb-16 w-full pt-12">
+                <div class="">
+                  <div class="text-center p-10">
+                    <h1 class="font-bold text-4xl mb-4">{{ .Params.title }}</h1>
+                    <h1 class="text-3xl">{{ .Params.subtitle }}</h1>
+                  </div>
 
-    <div class="max-w-xl mx-auto text-center border border-yellow-300 bg-yellow-50 text-yellow-900 rounded-lg p-6" role="alert" id="signup-closed">
-      <p class="text-xl font-bold mb-2">会员申请暂时关闭</p>
-      <p>校友会会员申请目前暂停受理，敬请留意本会稍后公告。</p>
-      <p class="mt-2 text-sm">Membership signup is temporarily closed.</p>
-      <p class="mt-4"><a href="/" class="underline font-medium">返回首页</a></p>
-    </div>
+                  <div
+                    class="max-w-xl mx-auto text-center border border-yellow-300 bg-yellow-50 text-yellow-900 rounded-lg p-6"
+                    role="alert"
+                    id="signup-closed"
+                  >
+                    <p class="text-xl font-bold mb-2">会员申请暂时关闭</p>
+                    <p>校友会会员申请目前暂停受理，敬请留意本会稍后公告。</p>
+                    <p class="mt-2 text-sm">
+                      Membership signup is temporarily closed.
+                    </p>
+                    <p class="mt-4">
+                      <a href="/" class="underline font-medium">返回首页</a>
+                    </p>
+                  </div>
 
-
-        <!-- 🛑 Grid Section - Ends Here -->
-         </div>
+                  <!-- 🛑 Grid Section - Ends Here -->
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </main>
-   {{- partial "footer.html" . -}}
-   
+    </main>
+    {{- partial "footer.html" . -}}
   </body>
 </html>
