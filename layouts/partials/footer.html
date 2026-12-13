@@ -14,7 +14,9 @@
           免责声明
         </a>
       </div>
-      {{- partial "component/formModal.html" . -}}
+      {{- if ne .Layout "signup" -}}
+        {{- partial "component/formModal.html" . -}}
+      {{- end -}}
 
       <!-- Copyright -->
       {{ with .Site.Params.copyright }}
