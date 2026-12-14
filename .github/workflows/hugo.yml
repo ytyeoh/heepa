@@ -55,6 +55,8 @@ jobs:
           # For maximum backward compatibility with Hugo modules
           HUGO_ENVIRONMENT: production
           HUGO_ENV: production
+          # Demo only (main -> GitHub Pages): live committee feed from staging. live.yml is untouched.
+          HUGO_PARAMS_COMMITTEEAPI: https://heepa-api-staging.kikia.co/api/committee/29
         run: |
           hugo \
             --gc \
