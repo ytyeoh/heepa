@@ -1,0 +1,64 @@
+{{/* Shared site header. Menu comes from config.toml [[menu.main]]; the "check"
+item is styled as the call to action. Signup stays closed: there is no 加入/报名
+entry. */}} {{ $page := . }}
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="{{ `/` | relURL }}">
+      <img
+        src="{{ site.Params.header_brand | relURL }}"
+        alt="恒毅校友会 HEEPA 主页"
+        width="100"
+        height="44"
+      />
+    </a>
+    <button
+      class="menu-btn"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+    >
+      <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+        <path
+          d="M3 5h14M3 10h14M3 15h14"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+      菜单
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="主导航">
+      <ul>
+        {{ range site.Menus.main }} {{ $url := .URL | relLangURL }} {{ $current
+        := false }} {{ if eq .Identifier "home" }} {{ $current = $page.IsHome }}
+        {{ else if eq .Identifier "committee" }} {{ $current = hasPrefix
+        $page.RelPermalink ("committee/" | relURL) }} {{ else }} {{ $current =
+        eq $page.RelPermalink $url }} {{ end }}
+        <li class="{{ if eq .Identifier `check` }}nav-cta{{ end }}">
+          <a href="{{ $url }}" {{ if $current }}aria-current="page" {{ end }}
+            >{{ .Name }}</a
+          >
+        </li>
+        {{ end }}
+      </ul>
+    </nav>
+  </div>
+</header>
+<script>
+  (() => {
+    const btn = document.querySelector(".menu-btn");
+    const nav = document.getElementById("site-nav");
+    if (!btn || !nav) return;
+    const set = (open) => {
+      nav.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", String(open));
+    };
+    btn.addEventListener("click", () => set(!nav.classList.contains("open")));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && nav.classList.contains("open")) {
+        set(false);
+        btn.focus();
+      }
+    });
+  })();
+</script>

@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html class="bg-white antialiased">
+<html lang="zh-Hans" class="bg-white antialiased">
   {{- partial "head.html" . -}}
   <body>
-    {{- block "main" . }}{{- end }} {{- partial "footer.html" . -}}
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    {{- partial "site-header.html" . -}} {{- block "main" . }}{{- end }} {{-
+    partial "footer.html" . -}}
   </body>
 </html>

@@ -73,7 +73,18 @@ async function start(responses, { hidden = false } = {}) {
   };
 }
 
-const text = (node) => node.children[1].children.map((p) => p.textContent);
+// Cards live in <section><h2/><ul class="people"><li class="card person"/></ul></section>.
+const sections = (root) => root.children.filter((n) => n.children.length);
+const cards = (root) =>
+  sections(root).flatMap((sec) =>
+    sec.children
+      .filter((c) => String(c.className).startsWith("people"))
+      .flatMap((ul) => ul.children)
+  );
+const leaves = (n) =>
+  n.children.length ? n.children.flatMap(leaves) : [n.textContent];
+// Visible card text in order: role (zh, en), name (cn, en).
+const text = (card) => leaves(card.children[1]).filter(Boolean);
 
 (async () => {
   // Escaping + photo passthrough + card structure.
@@ -86,11 +97,8 @@ const text = (node) => node.children[1].children.map((p) => p.textContent);
       },
     ],
   ]);
-  assert.deepEqual(text(t.root.children[0]), [
-    "<script>x</script>",
-    "President",
-  ]);
-  assert.equal(t.root.children[0].children[0].src, "https://example.org/p?v=1");
+  assert.deepEqual(text(cards(t.root)[0]), ["President", "<script>x</script>"]);
+  assert.equal(cards(t.root)[0].children[0].src, "https://example.org/p?v=1");
   assert.equal(t.root.attributes["aria-busy"], "false");
 
   // Missing / unsafe photos fall back to logo instead of failing the whole list.
@@ -102,7 +110,7 @@ const text = (node) => node.children[1].children.map((p) => p.textContent);
     ],
   ]);
   assert.deepEqual(
-    t.root.children.map((c) => c.children[0].src),
+    cards(t.root).map((c) => c.children[0].src),
     [FALLBACK, FALLBACK, FALLBACK]
   );
 
@@ -127,9 +135,9 @@ const text = (node) => node.children[1].children.map((p) => p.textContent);
   await t.tick();
   assert.equal(t.root.children[0], first, "unchanged feed must not re-render");
   await t.tick();
-  assert.deepEqual(text(t.root.children[0]), ["New", "P"]);
+  assert.deepEqual(text(cards(t.root)[0]), ["P", "New"]);
   await t.tick();
-  assert.deepEqual(text(t.root.children[0]), ["New", "P"]);
+  assert.deepEqual(text(cards(t.root)[0]), ["P", "New"]);
 
   // Withdrawal (member removed / unapproved) disappears on next poll.
   t = await start([[{ name: "Gone", title: "P" }], []]);
@@ -184,7 +192,7 @@ const text = (node) => node.children[1].children.map((p) => p.textContent);
   fast.resolve([{ name: "New", title: "P" }]);
   await p3;
   await t.flush();
-  assert.deepEqual(text(t.root.children[0]), ["New", "P"]);
+  assert.deepEqual(text(cards(t.root)[0]), ["P", "New"]);
 
   // A stale failure after a newer success keeps the newer list.
   slow = deferred();
@@ -199,10 +207,59 @@ const text = (node) => node.children[1].children.map((p) => p.textContent);
   slow.resolve(new Error("late failure"));
   await p4;
   await t.flush();
-  assert.deepEqual(text(t.root.children[0]), ["B", "P"]);
+  assert.deepEqual(text(cards(t.root)[0]), ["P", "B"]);
+
+  // Grouping: fixed position order, secretary pair and treasurer pair in separate
+  // sections, feed order kept inside a group, unknown titles kept under "other".
+  t = await start([
+    [
+      { name: "测试甲 TEST A", title: "理事 COMMITTEE" },
+      { name: "测试乙 TEST B", title: "财政 TREASURER" },
+      { name: "测试丙 TEST C", title: "总务 SECRETARY" },
+      { name: "测试丁 TEST D", title: "副财政 DEPUTY TREASURER" },
+      { name: "测试戊 TEST E", title: "副总务 DEPUTY SECRETARY" },
+      { name: "测试己 TEST F", title: "会长 PRESIDENT" },
+      { name: "测试庚 TEST G", title: "顾问 ADVISOR" },
+      { name: "TEST H", title: "AUDITOR" },
+      { name: "测试辛", title: "副会长" },
+    ],
+  ]);
+  const secs = sections(t.root);
+  assert.deepEqual(
+    secs.map((sec) => sec.children[0].textContent),
+    [
+      "会长",
+      "署理会长 · 副会长",
+      "总务 · 副总务",
+      "财政 · 副财政",
+      "理事",
+      "查账",
+      "其他职位",
+    ]
+  );
+  const names = (sec) =>
+    sec.children[1].children.map((c) =>
+      text(c).filter((x) => x.startsWith("测试") || x.startsWith("TEST H"))
+    );
+  assert.deepEqual(names(secs[2]), [["测试丙"], ["测试戊"]]);
+  assert.deepEqual(names(secs[3]), [["测试乙"], ["测试丁"]]);
+  assert.deepEqual(names(secs[6]), [["测试庚"]]);
+  assert.equal(secs[0].children[1].className, "people lead");
+  assert.equal(cards(t.root).length, 9, "every member rendered exactly once");
+  assert.deepEqual(text(cards(t.root)[0]), [
+    "会长",
+    "PRESIDENT",
+    "测试己",
+    "TEST F",
+  ]);
+  assert.match(
+    cards(t.root)[0].children[0].className,
+    /ph-logo/,
+    "missing photo uses logo style"
+  );
 
   console.log(
-    "Live feed tests passed: escaping, photo fallback, empty, failure, propagation, no-op refresh, transient error, withdrawal, hidden tab, out-of-order responses"
+    "Live feed tests passed: grouping, escaping, photo fallback, empty, failure, propagation, no-op refresh, transient error, withdrawal, hidden tab, out-of-order responses"
   );
 })().catch((e) => {
   console.error(e);

@@ -1,2 +1,123 @@
-{{ define "main" }} {{- partial "header.html" . -}} {{- partial "content.html" .
--}} {{- partial "latest.html" . -}} {{ end }}
+{{ define "main" }}
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <h1 id="hero-title">恒毅校友会</h1>
+      <p class="en">Heng Ee Ex-Pupils' Association · since 1969</p>
+      <p class="lead">
+        恒毅校友们的桥梁 —— 联系校友、回馈母校、传承余廉神父的恒毅精神。
+      </p>
+      <div class="actions">
+        <a class="btn btn-light" href="{{ `check/` | relURL }}">查询会员状态</a>
+        <a class="btn btn-outline" href="{{ `committee/current/` | relURL }}"
+          >认识理事会</a
+        >
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="quick-title">
+    <div class="wrap">
+      <h2 id="quick-title" class="sr-only-text">快速入口</h2>
+      <div class="quick">
+        <a class="card" href="{{ `check/` | relURL }}">
+          <span class="ic">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+              <circle
+                cx="9"
+                cy="9"
+                r="5.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M13 13l4 4"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span>
+            <h3>会员查询</h3>
+            <p>输入身份证号码，查询会员资格状态。</p>
+          </span>
+        </a>
+        <a class="card" href="{{ `rule/` | relURL }}">
+          <span class="ic">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M5 3h7l3 3v11H5z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+              <path d="M8 10h5M8 13h5" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </span>
+          <span>
+            <h3>章程</h3>
+            <p>恒毅校友会章程全文。</p>
+          </span>
+        </a>
+        <a class="card" href="{{ `donation/primary_school/` | relURL }}">
+          <span class="ic">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M3 9l7-5 7 5v8H3z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M8 17v-5h4v5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+            </svg>
+          </span>
+          <span>
+            <h3>恒毅小学建校筹款</h3>
+            <p>恒毅小学筹款建新校计划。</p>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {{- partial "latest.html" . -}}
+
+  <section class="section" id="council" aria-labelledby="council-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="council-title">理事会</h2>
+        <a class="btn btn-secondary" href="{{ `committee/current/` | relURL }}"
+          >查看完整理事会名单与照片 →</a
+        >
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="about" aria-labelledby="about-title">
+    <div class="wrap about">
+      <div>
+        <h2 id="about-title" class="sr-only-text">关于我们</h2>
+        {{/* Content h1 headings are demoted to h2 so the hero keeps the only
+        h1. */}}
+        <div class="prose">
+          {{ .Content | replaceRE `(\x3c/?)h1` `${1}h2` | safeHTML }}
+        </div>
+      </div>
+      <ol class="timeline" aria-label="本会大事记">
+        <li><b>1969年9月24日</b>恒毅校友会正式成立</li>
+        <li><b>2023–2025</b>第28届理事会</li>
+        <li><b>2025–2027</b>第29届理事会（现届）</li>
+      </ol>
+    </div>
+  </section>
+</main>
+{{ end }}

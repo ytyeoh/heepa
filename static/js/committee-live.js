@@ -3,6 +3,7 @@
  * - Missing or non-HTTPS photos fall back to the association logo.
  * - Re-renders only when the feed changes; skips polling while the tab is hidden.
  * - A failed refresh keeps the last valid list; if nothing loaded yet, an error notice is shown.
+ * - Members are grouped by position (GROUPS below), keeping feed order within a group.
  * - Overlapping refreshes are ordered: each request gets a sequence number and a response is
  *   applied only if no newer request has already been applied, so a slow older response can
  *   never overwrite newer (e.g. withdrawn) data.
@@ -27,31 +28,127 @@
     }
   }
 
+  // Position groups, in page order. Keep in sync with
+  // layouts/partials/committee/groups.html. Secretary/deputy and
+  // treasurer/deputy are deliberately separate; unknown titles go to "other".
+  const GROUPS = [
+    {
+      key: "president",
+      label: "会长",
+      en: "PRESIDENT",
+      lead: true,
+      zh: ["会长"],
+      titles: ["PRESIDENT"],
+    },
+    {
+      key: "vice",
+      label: "署理会长 · 副会长",
+      en: "DEPUTY & VICE-PRESIDENTS",
+      zh: ["署理会长", "副会长"],
+      titles: ["DEPUTY PRESIDENT", "VICE-PRESIDENT", "VICE PRESIDENT"],
+    },
+    {
+      key: "secretary",
+      label: "总务 · 副总务",
+      en: "SECRETARY & DEPUTY SECRETARY",
+      zh: ["总务", "副总务"],
+      titles: ["SECRETARY", "DEPUTY SECRETARY"],
+    },
+    {
+      key: "treasurer",
+      label: "财政 · 副财政",
+      en: "TREASURER & DEPUTY TREASURER",
+      zh: ["财政", "副财政"],
+      titles: ["TREASURER", "DEPUTY TREASURER"],
+    },
+    {
+      key: "member",
+      label: "理事",
+      en: "COMMITTEE MEMBERS",
+      zh: ["理事"],
+      titles: ["COMMITTEE", "COMMITTEE MEMBER"],
+    },
+    {
+      key: "auditor",
+      label: "查账",
+      en: "AUDITOR",
+      zh: ["查账"],
+      titles: ["AUDITOR"],
+    },
+    {
+      key: "other",
+      label: "其他职位",
+      en: "OTHER POSITIONS",
+      zh: [],
+      titles: [],
+    },
+  ];
+  const HAN = /\p{Script=Han}/u;
+
+  // "罗家濠 LUM CHIA HOW" -> ["罗家濠", "LUM CHIA HOW"]; non-Chinese text stays whole.
+  function split(text) {
+    const parts = text.trim().split(/\s+/);
+    return parts.length > 1 && HAN.test(parts[0])
+      ? [parts[0], parts.slice(1).join(" ")]
+      : [text.trim(), ""];
+  }
+
+  function groupOf(title) {
+    const [main, sub] = split(title);
+    const zh = HAN.test(main) ? main : "";
+    const en = (zh ? sub : main).toUpperCase();
+    const hit = GROUPS.find((g) => g.zh.includes(zh) || g.titles.includes(en));
+    return hit ? hit.key : "other";
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
   function card(member) {
-    const box = document.createElement("div");
-    box.className =
-      "w-72 bg-white shadow-md rounded-xl duration-500 hover:scale-105 hover:shadow-xl";
-    const image = document.createElement("img");
+    const box = el("li", "card person");
+    const image = el(
+      "img",
+      "ph" + (member.photo_url === fallback ? " ph-logo" : "")
+    );
     image.src = member.photo_url;
     image.alt = member.name;
     image.loading = "lazy";
-    image.className = "h-80 w-72 object-cover rounded-t-xl";
+    image.width = 400;
+    image.height = 500;
     if (fallback)
       image.onerror = () => {
         image.onerror = null;
+        image.className = "ph ph-logo";
         image.src = fallback;
       };
-    const body = document.createElement("div");
-    body.className = "px-4 py-3 w-72";
-    const name = document.createElement("p");
-    name.className = "text-lg font-bold text-black truncate block capitalize";
-    name.textContent = member.name;
-    const title = document.createElement("p");
-    title.className = "text-lg font-semibold text-black cursor-auto my-3";
-    title.textContent = member.title;
-    body.append(name, title);
-    box.append(image, body);
+    const [titleMain, titleSub] = split(member.title);
+    const [nameMain, nameSub] = split(member.name);
+    const role = el("p", "role");
+    role.append(el("span", "pill", titleMain));
+    if (titleSub) role.append(el("span", "role-en", titleSub));
+    const info = el("div", "info");
+    info.append(role, el("span", "cn", nameMain));
+    if (nameSub) info.append(el("span", "en", nameSub));
+    box.append(image, info);
     return box;
+  }
+
+  function groups(members) {
+    return GROUPS.map((g) => {
+      const list = members.filter((m) => groupOf(m.title) === g.key);
+      if (!list.length) return null;
+      const section = el("section");
+      const heading = el("h2", "group-title", g.label);
+      heading.append(el("small", "", g.en));
+      const ul = el("ul", "people" + (g.lead ? " lead" : ""));
+      ul.append(...list.map(card));
+      section.append(heading, ul);
+      return section;
+    }).filter(Boolean);
   }
 
   function notice(text) {
@@ -95,7 +192,7 @@
       last = key;
       root.replaceChildren(
         ...(members.length
-          ? members.map(card)
+          ? groups(members)
           : [notice("暂无已发布的理事名单。")])
       );
       root.setAttribute("aria-busy", "false");

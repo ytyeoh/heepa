@@ -1,0 +1,15 @@
+{{/* Position title -> group key from committee/groups.html. */}}
+{{ $p := partial "committee/split.html" . }}
+{{ $zh := "" }}
+{{ $en := upper $p.main }}
+{{ if findRE `\p{Han}` $p.main }}
+{{ $zh = $p.main }}
+{{ $en = upper $p.sub }}
+{{ end }}
+{{ $key := "other" }}
+{{ range partial "committee/groups.html" . }}
+{{ if and (eq $key "other") (or (in .zh $zh) (in .en $en)) }}
+{{ $key = .key }}
+{{ end }}
+{{ end }}
+{{ return $key }}

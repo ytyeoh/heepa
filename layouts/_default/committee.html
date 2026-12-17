@@ -1,115 +1,125 @@
-<!DOCTYPE html>
-<html class="bg-white antialiased">
-  {{- partial `head.html` . -}}
-  <body>
-    {{- block `main` . }}{{- end }}
-    <main id="committee" class="w-full max-w-screen-xl mx-auto">
-      <div class="px-6">
-        <div id="content-wrapper" class="min-h-screen w-full mx-auto">
-          <div id="content">
-            <div class="flex">
-              <div class="pb-16 w-full pt-12">
-                <div class="">
-                  <div class="text-center p-10">
-                    <h1 class="font-bold text-4xl mb-4">{{ .Params.title }}</h1>
-                    <h1 class="text-3xl">{{ .Params.subtitle }}</h1>
-                  </div>
-
-                  <!-- ✅ Grid Section - Starts Here 👇 -->
-                  <section
-                    id="Projects"
-                    class="w-fit mx-auto grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2 justify-items-center justify-center gap-y-20 gap-x-14 mt-10 mb-5"
-                  >
-                    {{ $th := .Params.th }} {{ $live := and
-                    .Params.committee_feed site.Params.committeeApi }} {{ if
-                    $live }} {{ if not (hasPrefix site.Params.committeeApi
-                    `https://`) }}{{ errorf `params.committeeApi must be an
-                    https:// URL` }}{{ end }} {{/* display:contents lets the
-                    injected cards participate in the surrounding grid */}}
-                    <div
-                      id="committee-live"
-                      style="display: contents"
-                      data-endpoint="{{ site.Params.committeeApi }}"
-                      data-fallback="{{ `images/Heepa-Logo.png` | relURL }}"
-                      role="status"
-                      aria-live="polite"
-                      aria-busy="true"
-                    >
-                      <p>正在加载理事名单…</p>
-                    </div>
-                    <noscript>请启用 JavaScript 查看现届名单。</noscript>
-                    <script
-                      src="{{ `js/committee-live.js` | relURL }}"
-                      defer
-                    ></script>
-                    {{ end }} {{ $members := .Params.members }} {{ if
-                    .Params.committee_feed }} {{ $members = slice }} {{ if not
-                    $live }} {{ with site.Data.committee_current }} {{ $members
-                    = .members }}
-                    <p>第 {{ .term }} 届</p>
-                    {{ else }}
-                    <p>
-                      现届名单更新中。<a href="{{ `committee/28/` | relURL }}"
-                        >查看第二十八届理事会</a
-                      >
-                    </p>
-                    {{ end }} {{ end }} {{ end }} {{ range $members }}
-                    <!--   ✅ members - Starts Here 👇 -->
-                    <div
-                      class="w-72 bg-white shadow-md rounded-xl duration-500 hover:scale-105 hover:shadow-xl"
-                      data-aos="flip-left"
-                      data-aos-easing="ease-out-cubic"
-                      data-aos-duration="2000"
-                    >
-                      {{ $photo := `images/Heepa-Logo.png` | relURL }} {{ if
-                      $.Params.committee_feed }} {{ with .photo_url }}{{ $photo
-                      = . }}{{ end }} {{ else }} {{ $photo = printf
-                      `/images/%v/committee/%s` $th .img }} {{ end }} {{ if
-                      $.Params.committee_feed }}
-                      <img
-                        src="{{ $photo }}"
-                        data-fallback="{{ `images/Heepa-Logo.png` | relURL }}"
-                        onerror="this.onerror=null;this.src=this.dataset.fallback"
-                        alt="{{ .name }}"
-                        class="h-80 w-72 object-cover rounded-t-xl"
-                      />
-                      {{ else }}
-                      <img
-                        src="{{ $photo }}"
-                        alt="{{ .name }}"
-                        class="h-80 w-72 object-cover rounded-t-xl"
-                      />
-                      {{ end }}
-                      <div class="px-4 py-3 w-72">
-                        <span class="text-gray-400 mr-3 uppercase text-xs"
-                          >{{ .address }}</span
-                        >
-                        <p
-                          class="text-lg font-bold text-black truncate block capitalize"
-                        >
-                          {{ .name }}
-                        </p>
-                        <div class="flex items-center">
-                          <p
-                            class="text-lg font-semibold text-black cursor-auto my-3"
-                          >
-                            {{ .title }}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    {{ end }}
-                  </section>
-
-                  <!-- 🛑 Grid Section - Ends Here -->
-                </div>
-              </div>
+{{ define "main" }} {{/* Committee page — the only page that shows member
+portraits. Members are grouped by position (committee/groups.html). Three
+sources, unchanged: 1. live: committee_feed + site.Params.committeeApi ->
+static/js/committee-live.js 2. snapshot: committee_feed +
+data/committee_current.json 3. historical: .Params.members (e.g. term 28) */}}
+{{ $live := and .Params.committee_feed site.Params.committeeApi }} {{ if $live
+}}{{ if not (hasPrefix site.Params.committeeApi `https://`) }}{{ errorf
+`params.committeeApi must be an https:// URL` }}{{ end }}{{ end }} {{ $logo :=
+`images/Heepa-Logo.png` | relURL }}
+<div class="page-head">
+  <div class="wrap">
+    <h1>{{ .Params.title }}</h1>
+    {{ with .Params.subtitle }}
+    <p>{{ . }}</p>
+    {{ end }}
+  </div>
+</div>
+<main id="main" class="section">
+  <div class="wrap">
+    {{ $terms := where site.RegularPages "Section" "committee" }} {{ $tabs :=
+    (where $terms "Params.committee_feed" true) | append (where $terms
+    "Params.committee_feed" "!=" true).ByDate.Reverse }} {{ if gt (len $tabs) 1
+    }}
+    <ul class="term-tabs" aria-label="选择届别">
+      {{ range $tabs }}
+      <li>
+        <a
+          href="{{ .RelPermalink }}"
+          {{
+          if
+          eq
+          .RelPermalink
+          $.RelPermalink
+          }}aria-current="page"
+          {{
+          end
+          }}
+          >{{ .Params.tab_label | default .Title }}</a
+        >
+      </li>
+      {{ end }}
+    </ul>
+    {{ end }} {{ if $live }}
+    <div
+      id="committee-live"
+      class="committee-groups"
+      data-endpoint="{{ site.Params.committeeApi }}"
+      data-fallback="{{ $logo }}"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <p>正在加载理事名单…</p>
+    </div>
+    <noscript><p>请启用 JavaScript 查看现届名单。</p></noscript>
+    <script src="{{ `js/committee-live.js` | relURL }}" defer></script>
+    {{ else }} {{ $members := .Params.members }} {{ if .Params.committee_feed }}
+    {{ $members = slice }} {{ with site.Data.committee_current }} {{ $members =
+    .members }}
+    <p class="committee-note"><span class="pill">第 {{ .term }} 届</span></p>
+    {{ else }}
+    <p class="committee-note">
+      现届名单更新中。<a href="{{ `committee/28/` | relURL }}"
+        >查看第二十八届理事会</a
+      >
+    </p>
+    {{ end }} {{ end }} {{/* Normalise both member shapes, then group. */}} {{
+    $rows := slice }} {{ range $members }} {{ $photo := $logo }} {{ $isLogo :=
+    true }} {{ if $.Params.committee_feed }} {{ with .photo_url }}{{ $photo = .
+    }}{{ $isLogo = false }}{{ end }} {{ else if and .img (ne .img
+    `Heepa-Logo.png`) }} {{ $photo = printf `/images/%v/committee/%s`
+    $.Params.th .img }} {{ $isLogo = false }} {{ end }} {{ $rows = $rows |
+    append (slice (dict "name" .name "title" .title "photo" $photo "logo"
+    $isLogo "key" (partial "committee/group-key.html" .title))) }} {{ end }} {{
+    if $rows }}
+    <div class="committee-groups">
+      {{ range $i, $g := partial "committee/groups.html" . }} {{ $in := where
+      $rows "key" $g.key }} {{ if $in }}
+      <section aria-labelledby="group-{{ $g.key }}">
+        <h2 class="group-title" id="group-{{ $g.key }}">
+          {{ $g.label }}<small>{{ $g.label_en }}</small>
+        </h2>
+        <ul class="people{{ if $g.lead }} lead{{ end }}">
+          {{ range $in }} {{ $n := partial "committee/split.html" .name }} {{ $t
+          := partial "committee/split.html" .title }}
+          <li class="card person">
+            {{ if $.Params.committee_feed }}
+            <img
+              class="ph{{ if .logo }} ph-logo{{ end }}"
+              src="{{ .photo }}"
+              data-fallback="{{ $logo }}"
+              onerror="this.onerror=null;this.classList.add('ph-logo');this.src=this.dataset.fallback"
+              alt="{{ .name }}"
+              loading="lazy"
+              width="400"
+              height="500"
+            />
+            {{ else }}
+            <img
+              class="ph{{ if .logo }} ph-logo{{ end }}"
+              src="{{ .photo }}"
+              alt="{{ .name }}"
+              loading="lazy"
+              width="400"
+              height="500"
+            />
+            {{ end }}
+            <div class="info">
+              <p class="role">
+                <span class="pill">{{ $t.main }}</span>
+                {{ with $t.sub }}<span class="role-en">{{ . }}</span>{{ end }}
+              </p>
+              <span class="cn">{{ $n.main }}</span>
+              {{ with $n.sub }}<span class="en">{{ . }}</span>{{ end }}
             </div>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    {{- partial `footer.html` . -}}
-  </body>
-</html>
+          </li>
+          {{ end }}
+        </ul>
+      </section>
+      {{ end }} {{ end }}
+    </div>
+    {{ end }} {{ end }}
+  </div>
+</main>
+{{ end }}

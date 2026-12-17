@@ -1,0 +1,19 @@
+{{/* Committee position groups, in page order. Keep in sync with GROUPS in
+static/js/committee-live.js. Secretary/deputy and treasurer/deputy are
+deliberately separate groups. Titles that match no group go to "other". */}}
+{{ return slice
+  (dict "key" "president" "label" "会长" "label_en" "PRESIDENT" "lead" true
+    "zh" (slice "会长") "en" (slice "PRESIDENT"))
+  (dict "key" "vice" "label" "署理会长 · 副会长" "label_en" "DEPUTY & VICE-PRESIDENTS" "lead" false
+    "zh" (slice "署理会长" "副会长") "en" (slice "DEPUTY PRESIDENT" "VICE-PRESIDENT" "VICE PRESIDENT"))
+  (dict "key" "secretary" "label" "总务 · 副总务" "label_en" "SECRETARY & DEPUTY SECRETARY" "lead" false
+    "zh" (slice "总务" "副总务") "en" (slice "SECRETARY" "DEPUTY SECRETARY"))
+  (dict "key" "treasurer" "label" "财政 · 副财政" "label_en" "TREASURER & DEPUTY TREASURER" "lead" false
+    "zh" (slice "财政" "副财政") "en" (slice "TREASURER" "DEPUTY TREASURER"))
+  (dict "key" "member" "label" "理事" "label_en" "COMMITTEE MEMBERS" "lead" false
+    "zh" (slice "理事") "en" (slice "COMMITTEE" "COMMITTEE MEMBER"))
+  (dict "key" "auditor" "label" "查账" "label_en" "AUDITOR" "lead" false
+    "zh" (slice "查账") "en" (slice "AUDITOR"))
+  (dict "key" "other" "label" "其他职位" "label_en" "OTHER POSITIONS" "lead" false
+    "zh" (slice) "en" (slice))
+}}

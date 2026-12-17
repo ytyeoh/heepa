@@ -1,0 +1,9 @@
+{{/* "罗家濠 LUM CHIA HOW" -> main "罗家濠", sub "LUM CHIA HOW". Text whose
+first word is not Chinese is returned whole as main. */}}
+{{ $s := trim (string .) " " }}
+{{ $parts := split $s " " }}
+{{ $out := dict "main" $s "sub" "" }}
+{{ if and (gt (len $parts) 1) (findRE `\p{Han}` (index $parts 0)) }}
+{{ $out = dict "main" (index $parts 0) "sub" (trim (delimit (after 1 $parts) " ") " ") }}
+{{ end }}
+{{ return $out }}

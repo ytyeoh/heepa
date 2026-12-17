@@ -1,24 +1,29 @@
-<footer id="footer" class="w-full max-w-screen-xl mx-auto mb-6">
-  <div class="px-6">
-    <div class="w-full sm:max-w-2xl max-w-3xl mx-auto text-center">
-      <div class="mt-2 space-x-4 text-sm">
-        <a
-          href="/disclaimer/"
-          target="_blank"
-          class="hover:underline text-blue-600 dark:text-blue-400 font-medium"
-        >
-          免责声明
-        </a>
+<footer id="footer" class="site-footer">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h2>恒毅校友会 HEEPA</h2>
+        <p>Heng Ee Ex-Pupils' Association · 1969年9月24日成立</p>
       </div>
-      <!-- Copyright -->
-      {{ with .Site.Params.copyright }}
-      <div class="mt-4 text-sm text-gray-600 dark:text-gray-400">
-        © {{ dateFormat "2006" now }} {{ . | markdownify }}
+      <div>
+        <h2>网站</h2>
+        <ul>
+          <li><a href="{{ `committee/current/` | relURL }}">理事会</a></li>
+          <li><a href="{{ `rule/` | relURL }}">章程</a></li>
+          <li><a href="{{ `check/` | relURL }}">会员查询</a></li>
+        </ul>
       </div>
-      {{ end }}
-
-      <!-- Links -->
+      <div>
+        <h2>其他</h2>
+        <ul>
+          <li>
+            <a href="{{ `donation/primary_school/` | relURL }}">母校筹款</a>
+          </li>
+          <li><a href="/disclaimer/">免责声明</a></li>
+        </ul>
+      </div>
     </div>
+    <p class="copy">© {{ dateFormat "2006" now }} 恒毅校友会 版权所有</p>
   </div>
 
   {{- partial "component/footer-popup.html" . -}}

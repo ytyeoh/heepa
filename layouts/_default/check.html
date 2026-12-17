@@ -1,86 +1,110 @@
-<!DOCTYPE html>
-<html class="bg-white antialiased">
-  {{- partial "head.html" . -}}
-  <body>
-    {{- block "main" . }}{{- end }}
-    <main id="committee" class="w-full max-w-screen-xl mx-auto">
-      <div class="px-6">
-        <div id="content-wrapper" class="min-h-screen w-full mx-auto">
-          <div id="content">
-            <div class="flex">
-              <div class="pb-16 w-full pt-12">
-                <div class="">
-                  <div class="text-center p-10">
-                    <h1 class="font-bold text-4xl mb-4">{{ .Params.title }}</h1>
-                    <h1 class="text-3xl">{{ .Params.subtitle }}</h1>
-                  </div>
-
-                  <form class="max-w-sm mx-auto" id="form">
-                    <div class="mb-5">
-                      <label
-                        for="ic"
-                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
-                        >身份证号码</label
-                      >
-                      <input
-                        type="text"
-                        id="ic"
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                        placeholder="858474079384 without dash"
-                        required
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
-                    >
-                      Submit
-                    </button>
-                  </form>
-
-                  <!-- 🛑 Grid Section - Ends Here -->
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+{{ define "main" }}
+<div class="page-head">
+  <div class="wrap">
+    <h1>{{ .Params.title }}</h1>
+    <p>MEMBERSHIP STATUS CHECK</p>
+  </div>
+</div>
+<main id="main" class="section">
+  <div class="wrap narrow">
+    <form class="card form-card" id="form" novalidate>
+      <div class="field" id="ic-field">
+        <label for="ic">身份证号码</label>
+        <input
+          type="text"
+          id="ic"
+          name="ic"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="例如 900101075555"
+          aria-describedby="ic-hint"
+          required
+        />
+        <p class="hint" id="ic-hint">无须输入连字符（-）。</p>
+        <p class="err" id="ic-err" hidden>请输入身份证号码。</p>
       </div>
-    </main>
+      <button
+        class="btn btn-primary"
+        type="submit"
+        style="margin-top: 16px; width: 100%"
+      >
+        查询
+      </button>
+    </form>
+    <div id="check-result" aria-live="polite"></div>
+  </div>
+</main>
+<script>
+  (() => {
+    // Same endpoint and status rules as before; results are rendered with
+    // textContent (never HTML) and shown inline instead of alert().
+    const API = "https://mao.heepa.org/api/check/";
+    const form = document.getElementById("form");
+    const input = document.getElementById("ic");
+    const field = document.getElementById("ic-field");
+    const err = document.getElementById("ic-err");
+    const out = document.getElementById("check-result");
+    const button = form.querySelector("button");
 
-    {{- partial "footer.html" . -}}
-    <script>
-      $(document).ready(function () {
-        $("form").submit(function (event) {
-          $.ajax({
-            type: "GET",
-            url: "https://mao.heepa.org/api/check/" + $("#ic").val(),
-          }).done(function (data) {
-            if (data["member"].length > 0) {
-              $stt = data["member"][0]["status"];
-              if ($stt == 1) {
-                $ccc =
-                  "Valid Member" +
-                  "<br>Name: " +
-                  data["member"][0]["name"] +
-                  "<br> Id: " +
-                  data["member"][0]["id"];
-              } else {
-                $ccc =
-                  "Kindly check with the admin for the current status. Some required information might be missing, which could cause your membership status to remain pending.";
-              }
-              $html =
-                '<div class="block max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700"><h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Approve Status</h5><p class="font-normal text-gray-700 dark:text-gray-400">' +
-                $ccc +
-                "</p></div>";
-              $("#form").html($html);
-            } else {
-              alert("IC no register, kndly register again or contact admin.");
-            }
-          });
+    function show(kind, heading, lines) {
+      const box = document.createElement("div");
+      box.className = "result " + kind;
+      const body = document.createElement("div");
+      const h = document.createElement("h3");
+      h.textContent = heading;
+      body.append(h);
+      for (const line of lines) {
+        const p = document.createElement("p");
+        p.textContent = line;
+        body.append(p);
+      }
+      box.append(body);
+      out.replaceChildren(box);
+    }
 
-          event.preventDefault();
-        });
-      });
-    </script>
-  </body>
-</html>
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const ic = input.value.replace(/[\s-]/g, "");
+      if (!ic) {
+        field.classList.add("error");
+        input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", "ic-hint ic-err");
+        err.hidden = false;
+        input.focus();
+        return;
+      }
+      field.classList.remove("error");
+      input.removeAttribute("aria-invalid");
+      input.setAttribute("aria-describedby", "ic-hint");
+      err.hidden = true;
+      button.disabled = true;
+      button.textContent = "查询中…";
+      try {
+        const response = await fetch(API + encodeURIComponent(ic));
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        const member = data && Array.isArray(data.member) && data.member[0];
+        if (!member) {
+          show("bad", "查无记录", [
+            "请检查身份证号码，再重新输入；如仍有疑问，请联络本会。",
+          ]);
+        } else if (member.status == 1) {
+          show("ok", "有效会员", [
+            "姓名：" + member.name,
+            "会员编号：" + member.id,
+          ]);
+        } else {
+          show("warn", "审核中", [
+            "部分资料可能不完整，请联络理事会确认会员状态。",
+          ]);
+        }
+      } catch (_) {
+        show("bad", "暂时无法查询", ["请稍后再试。"]);
+      } finally {
+        button.disabled = false;
+        button.textContent = "查询";
+      }
+    });
+  })();
+</script>
+{{ end }}
