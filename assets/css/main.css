@@ -80,6 +80,15 @@ body {
   outline: 3px solid var(--brand-700);
   outline-offset: 2px;
 }
+/* On brand-blue surfaces a blue ring is invisible: use white there. */
+.hero :focus-visible,
+.page-head :focus-visible,
+.site-footer :focus-visible,
+.skip-link:focus-visible,
+.site-nav .nav-cta a:focus-visible {
+  outline-color: #fff;
+  box-shadow: 0 0 0 6px var(--brand-900);
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -497,6 +506,50 @@ body {
 .act:hover h3 {
   color: var(--brand-700);
   text-decoration: underline;
+}
+
+/* Home: council preview — TEXT ONLY (no portraits outside the committee page) */
+.roster {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 32px;
+  margin: 0;
+}
+@media (min-width: 768px) {
+  .roster {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.roster div {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.roster dt {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand-700);
+}
+.roster dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.roster dd span {
+  display: block;
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--muted);
+}
+.roster-count {
+  margin: 16px 0 0;
+}
+.roster-foot {
+  margin-top: 16px;
 }
 
 /* Home: about + timeline */

@@ -1,12 +1,10 @@
 {{ define "main" }} {{/* Committee page — the only page that shows member
-portraits. Members are grouped by position (committee/groups.html). Three
-sources, unchanged: 1. live: committee_feed + site.Params.committeeApi ->
-static/js/committee-live.js 2. snapshot: committee_feed +
-data/committee_current.json 3. historical: .Params.members (e.g. term 28) */}}
-{{ $live := and .Params.committee_feed site.Params.committeeApi }} {{ if $live
-}}{{ if not (hasPrefix site.Params.committeeApi `https://`) }}{{ errorf
-`params.committeeApi must be an https:// URL` }}{{ end }}{{ end }} {{ $logo :=
-`images/Heepa-Logo.png` | relURL }}
+portraits. Sources: live (committee_feed + site.Params.committeeApi, rendered by
+static/js/committee-live.js), snapshot (committee_feed +
+data/committee_current.json) or historical (.Params.members). */}} {{ $live :=
+and .Params.committee_feed site.Params.committeeApi }} {{ if $live }}{{ if not
+(hasPrefix site.Params.committeeApi `https://`) }}{{ errorf `params.committeeApi
+must be an https:// URL` }}{{ end }}{{ end }}
 <div class="page-head">
   <div class="wrap">
     <h1>{{ .Params.title }}</h1>
@@ -17,37 +15,16 @@ data/committee_current.json 3. historical: .Params.members (e.g. term 28) */}}
 </div>
 <main id="main" class="section">
   <div class="wrap">
-    {{ $terms := where site.RegularPages "Section" "committee" }} {{ $tabs :=
-    (where $terms "Params.committee_feed" true) | append (where $terms
-    "Params.committee_feed" "!=" true).ByDate.Reverse }} {{ if gt (len $tabs) 1
-    }}
-    <ul class="term-tabs" aria-label="选择届别">
-      {{ range $tabs }}
-      <li>
-        <a
-          href="{{ .RelPermalink }}"
-          {{
-          if
-          eq
-          .RelPermalink
-          $.RelPermalink
-          }}aria-current="page"
-          {{
-          end
-          }}
-          >{{ .Params.tab_label | default .Title }}</a
-        >
-      </li>
-      {{ end }}
-    </ul>
-    {{ end }} {{ if $live }}
+    {{ partial "committee/term-tabs.html" . }} {{ if $live }} {{/* The roster
+    itself is not a live region (a change would re-announce every member); a
+    short summary is announced via the status line. */}}
+    <p id="committee-live-status" class="sr-only-text" role="status"></p>
     <div
       id="committee-live"
       class="committee-groups"
+      data-mode="full"
       data-endpoint="{{ site.Params.committeeApi }}"
-      data-fallback="{{ $logo }}"
-      role="status"
-      aria-live="polite"
+      data-fallback="{{ `images/Heepa-Logo.png` | relURL }}"
       aria-busy="true"
     >
       <p>正在加载理事名单…</p>
@@ -64,62 +41,10 @@ data/committee_current.json 3. historical: .Params.members (e.g. term 28) */}}
         >查看第二十八届理事会</a
       >
     </p>
-    {{ end }} {{ end }} {{/* Normalise both member shapes, then group. */}} {{
-    $rows := slice }} {{ range $members }} {{ $photo := $logo }} {{ $isLogo :=
-    true }} {{ if $.Params.committee_feed }} {{ with .photo_url }}{{ $photo = .
-    }}{{ $isLogo = false }}{{ end }} {{ else if and .img (ne .img
-    `Heepa-Logo.png`) }} {{ $photo = printf `/images/%v/committee/%s`
-    $.Params.th .img }} {{ $isLogo = false }} {{ end }} {{ $rows = $rows |
-    append (slice (dict "name" .name "title" .title "photo" $photo "logo"
-    $isLogo "key" (partial "committee/group-key.html" .title))) }} {{ end }} {{
-    if $rows }}
-    <div class="committee-groups">
-      {{ range $i, $g := partial "committee/groups.html" . }} {{ $in := where
-      $rows "key" $g.key }} {{ if $in }}
-      <section aria-labelledby="group-{{ $g.key }}">
-        <h2 class="group-title" id="group-{{ $g.key }}">
-          {{ $g.label }}<small>{{ $g.label_en }}</small>
-        </h2>
-        <ul class="people{{ if $g.lead }} lead{{ end }}">
-          {{ range $in }} {{ $n := partial "committee/split.html" .name }} {{ $t
-          := partial "committee/split.html" .title }}
-          <li class="card person">
-            {{ if $.Params.committee_feed }}
-            <img
-              class="ph{{ if .logo }} ph-logo{{ end }}"
-              src="{{ .photo }}"
-              data-fallback="{{ $logo }}"
-              onerror="this.onerror=null;this.classList.add('ph-logo');this.src=this.dataset.fallback"
-              alt="{{ .name }}"
-              loading="lazy"
-              width="400"
-              height="500"
-            />
-            {{ else }}
-            <img
-              class="ph{{ if .logo }} ph-logo{{ end }}"
-              src="{{ .photo }}"
-              alt="{{ .name }}"
-              loading="lazy"
-              width="400"
-              height="500"
-            />
-            {{ end }}
-            <div class="info">
-              <p class="role">
-                <span class="pill">{{ $t.main }}</span>
-                {{ with $t.sub }}<span class="role-en">{{ . }}</span>{{ end }}
-              </p>
-              <span class="cn">{{ $n.main }}</span>
-              {{ with $n.sub }}<span class="en">{{ . }}</span>{{ end }}
-            </div>
-          </li>
-          {{ end }}
-        </ul>
-      </section>
-      {{ end }} {{ end }}
-    </div>
-    {{ end }} {{ end }}
+    {{ end }} {{ end }} {{ $rows := partial "committee/rows.html" (dict
+    "members" $members "feed" .Params.committee_feed "th" .Params.th) }} {{ with
+    $rows }} {{ partial "committee/roster.html" (dict "rows" . "feed"
+    $.Params.committee_feed) }} {{ end }} {{ end }}
   </div>
 </main>
 {{ end }}

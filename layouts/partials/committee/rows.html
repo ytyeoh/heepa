@@ -1,0 +1,18 @@
+{{/* Normalise committee members into rows {name, title, photo, logo, key}.
+Input: dict "members" (list) "feed" (bool: feed/snapshot shape) "th" (term
+folder for historical photos). Historical members use .img; feed members use
+.photo_url. Missing photos use the association logo (logo = true). */}}
+{{ $logo := `images/Heepa-Logo.png` | relURL }}
+{{ $rows := slice }}
+{{ range .members }}
+{{ $photo := $logo }}
+{{ $isLogo := true }}
+{{ if $.feed }}
+{{ with .photo_url }}{{ $photo = . }}{{ $isLogo = false }}{{ end }}
+{{ else if and .img (ne .img `Heepa-Logo.png`) }}
+{{ $photo = printf `/images/%v/committee/%s` $.th .img }}
+{{ $isLogo = false }}
+{{ end }}
+{{ $rows = $rows | append (slice (dict "name" .name "title" .title "photo" $photo "logo" $isLogo "key" (partial "committee/group-key.html" .title))) }}
+{{ end }}
+{{ return $rows }}

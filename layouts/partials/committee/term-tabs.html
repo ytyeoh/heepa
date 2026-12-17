@@ -1,0 +1,10 @@
+{{/* Term tabs: current (committee_feed) first, then historical terms. */}}
+{{ $terms := where site.RegularPages "Section" "committee" }}
+{{ $tabs := (where $terms "Params.committee_feed" true) | append (where $terms "Params.committee_feed" "!=" true).ByDate.Reverse }}
+{{ if gt (len $tabs) 1 }}
+<ul class="term-tabs" aria-label="选择届别">
+  {{ range $tabs }}
+  <li><a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>{{ .Params.tab_label | default .Title }}</a></li>
+  {{ end }}
+</ul>
+{{ end }}

@@ -26,15 +26,17 @@ function element() {
 }
 
 // responses: array of feeds (array of members) or Error, consumed one per refresh.
-async function start(responses, { hidden = false } = {}) {
+async function start(responses, { hidden = false, mode = "full" } = {}) {
   const root = element();
+  const status = element();
   root.dataset = {
     endpoint: "https://example.org/api/committee/29",
     fallback: FALLBACK,
+    mode,
   };
   const doc = {
     hidden,
-    getElementById: () => root,
+    getElementById: (id) => (id === "committee-live-status" ? status : root),
     createElement: element,
     listeners: {},
     addEventListener(name, fn) {
@@ -63,6 +65,7 @@ async function start(responses, { hidden = false } = {}) {
   await flush();
   return {
     root,
+    status,
     doc,
     flush,
     tick: async () => {
@@ -209,6 +212,111 @@ const text = (card) => leaves(card.children[1]).filter(Boolean);
   await t.flush();
   assert.deepEqual(text(cards(t.root)[0]), ["P", "B"]);
 
+  // Accessibility: photos keep the member name as alt; logo fallbacks are decorative;
+  // a runtime image error also clears alt. The roster is summarised in the status line.
+  t = await start([
+    [
+      {
+        name: "测试甲 TEST A",
+        title: "理事",
+        photo_url: "https://e.org/a.jpg",
+      },
+      { name: "测试乙 TEST B", title: "理事", photo_url: null },
+    ],
+    [{ name: "测试甲 TEST A", title: "理事", photo_url: null }],
+  ]);
+  let [withPhoto, withLogo] = cards(t.root).map((c) => c.children[0]);
+  assert.equal(withPhoto.alt, "测试甲 TEST A");
+  assert.equal(withLogo.alt, "");
+  withPhoto.onerror();
+  assert.equal(withPhoto.alt, "");
+  assert.equal(withPhoto.src, FALLBACK);
+  assert.equal(t.status.textContent, "已载入理事名单，共 2 位。");
+  await t.tick();
+  assert.equal(t.status.textContent, "已更新理事名单，共 1 位。");
+  t = await start([new Error("net")]);
+  assert.match(t.status.textContent, /无法加载/);
+
+  // Home preview mode: text only (no <img>, photo URLs ignored), officers in
+  // group order, other groups counted.
+  t = await start(
+    [
+      [
+        {
+          name: "测试甲 TEST A",
+          title: "理事 COMMITTEE",
+          photo_url: "https://e.org/a.jpg",
+        },
+        {
+          name: "测试乙 TEST B",
+          title: "财政 TREASURER",
+          photo_url: "https://e.org/b.jpg",
+        },
+        { name: "测试丙 TEST C", title: "总务 SECRETARY" },
+        { name: "测试丁 TEST D", title: "副财政 DEPUTY TREASURER" },
+        { name: "测试戊 TEST E", title: "副总务 DEPUTY SECRETARY" },
+        { name: "测试己 TEST F", title: "会长 PRESIDENT" },
+        { name: "TEST H", title: "AUDITOR" },
+        { name: "测试庚 TEST G", title: "顾问 ADVISOR" },
+      ],
+      // Only a photo changed: preview must not re-render.
+      [
+        {
+          name: "测试甲 TEST A",
+          title: "理事 COMMITTEE",
+          photo_url: "https://e.org/a2.jpg",
+        },
+        {
+          name: "测试乙 TEST B",
+          title: "财政 TREASURER",
+          photo_url: "https://e.org/b.jpg",
+        },
+        { name: "测试丙 TEST C", title: "总务 SECRETARY" },
+        { name: "测试丁 TEST D", title: "副财政 DEPUTY TREASURER" },
+        { name: "测试戊 TEST E", title: "副总务 DEPUTY SECRETARY" },
+        { name: "测试己 TEST F", title: "会长 PRESIDENT" },
+        { name: "TEST H", title: "AUDITOR" },
+        { name: "测试庚 TEST G", title: "顾问 ADVISOR" },
+      ],
+    ],
+    { mode: "preview" }
+  );
+  const all = (n) => [n, ...n.children.flatMap(all)];
+  assert.equal(
+    all(t.root).filter((n) => "src" in n).length,
+    0,
+    "no images in preview"
+  );
+  assert.ok(
+    !JSON.stringify(all(t.root).map((n) => n.textContent)).includes("https://")
+  );
+  const [dl, count] = t.root.children;
+  assert.equal(dl.className, "roster");
+  assert.deepEqual(
+    dl.children.map((row) => [
+      row.children[0].textContent,
+      row.children[1].textContent,
+    ]),
+    [
+      ["会长", "测试己"],
+      ["总务", "测试丙"],
+      ["副总务", "测试戊"],
+      ["财政", "测试乙"],
+      ["副财政", "测试丁"],
+    ]
+  );
+  assert.equal(
+    count.textContent,
+    "另有理事 1 位、查账 1 位、其他职位 1 位，共 8 位。"
+  );
+  const firstDl = t.root.children[0];
+  await t.tick();
+  assert.equal(
+    t.root.children[0],
+    firstDl,
+    "photo-only change must not re-render preview"
+  );
+
   // Grouping: fixed position order, secretary pair and treasurer pair in separate
   // sections, feed order kept inside a group, unknown titles kept under "other".
   t = await start([
@@ -259,7 +367,7 @@ const text = (card) => leaves(card.children[1]).filter(Boolean);
   );
 
   console.log(
-    "Live feed tests passed: grouping, escaping, photo fallback, empty, failure, propagation, no-op refresh, transient error, withdrawal, hidden tab, out-of-order responses"
+    "Live feed tests passed: preview text-only, status line, decorative fallback alt, grouping, escaping, photo fallback, empty, failure, propagation, no-op refresh, transient error, withdrawal, hidden tab, out-of-order responses"
   );
 })().catch((e) => {
   console.error(e);

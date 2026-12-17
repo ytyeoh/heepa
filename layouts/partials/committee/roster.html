@@ -1,0 +1,34 @@
+{{/* Full grouped roster with portraits (committee page only).
+Input: dict "rows" (from committee/rows.html) "feed" (bool). Feed photos are
+remote, so they get a constant onerror fallback to the logo. Logo images are
+decorative (alt=""): the member's name is in the adjacent text. */}}
+{{ $logo := `images/Heepa-Logo.png` | relURL }}
+{{ $feed := .feed }}
+{{ $rows := .rows }}
+<div class="committee-groups">
+{{ range partial "committee/groups.html" . }}
+{{ $in := where $rows "key" .key }}
+{{ if $in }}
+<section aria-labelledby="group-{{ .key }}">
+  <h2 class="group-title" id="group-{{ .key }}">{{ .label }}<small>{{ .label_en }}</small></h2>
+  <ul class="people{{ if .lead }} lead{{ end }}">
+  {{ range $in }}
+  {{ $n := partial "committee/split.html" .name }}
+  {{ $t := partial "committee/split.html" .title }}
+    <li class="card person">
+      {{ if $feed }}
+      <img class="ph{{ if .logo }} ph-logo{{ end }}" src="{{ .photo }}" data-fallback="{{ $logo }}" onerror="this.onerror=null;this.alt='';this.classList.add('ph-logo');this.src=this.dataset.fallback" alt="{{ if not .logo }}{{ .name }}{{ end }}" loading="lazy" width="400" height="500" />
+      {{ else }}
+      <img class="ph{{ if .logo }} ph-logo{{ end }}" src="{{ .photo }}" alt="{{ if not .logo }}{{ .name }}{{ end }}" loading="lazy" width="400" height="500" />
+      {{ end }}
+      <div class="info">
+        <p class="role"><span class="pill">{{ $t.main }}</span>{{ with $t.sub }}<span class="role-en">{{ . }}</span>{{ end }}</p>
+        <span class="cn">{{ $n.main }}</span>{{ with $n.sub }}<span class="en">{{ . }}</span>{{ end }}
+      </div>
+    </li>
+  {{ end }}
+  </ul>
+</section>
+{{ end }}
+{{ end }}
+</div>

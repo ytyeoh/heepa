@@ -1,0 +1,23 @@
+{{/* Text-only officer preview for the home page: position + name only.
+Never renders photos. Input: dict "rows" (from committee/rows.html).
+Officers = president, vice, secretary, treasurer groups (in that order);
+other groups are only counted. Keep in sync with preview() in
+static/js/committee-live.js. */}}
+{{ $rows := .rows }}
+{{ $officers := slice "president" "vice" "secretary" "treasurer" }}
+<dl class="roster">
+{{ range partial "committee/groups.html" . }}
+{{ if in $officers .key }}
+{{ range where $rows "key" .key }}
+{{ $n := partial "committee/split.html" .name }}
+{{ $t := partial "committee/split.html" .title }}
+  <div><dt>{{ $t.main }}</dt><dd>{{ $n.main }}{{ with $n.sub }}<span>{{ . }}</span>{{ end }}</dd></div>
+{{ end }}
+{{ end }}
+{{ end }}
+</dl>
+{{ $parts := slice }}
+{{ with len (where $rows "key" "member") }}{{ $parts = $parts | append (printf "理事 %d 位" .) }}{{ end }}
+{{ with len (where $rows "key" "auditor") }}{{ $parts = $parts | append (printf "查账 %d 位" .) }}{{ end }}
+{{ with len (where $rows "key" "other") }}{{ $parts = $parts | append (printf "其他职位 %d 位" .) }}{{ end }}
+<p class="roster-count">{{ with $parts }}另有{{ delimit . "、" }}，{{ end }}共 {{ len $rows }} 位。</p>

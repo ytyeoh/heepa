@@ -4,6 +4,11 @@
  * - Re-renders only when the feed changes; skips polling while the tab is hidden.
  * - A failed refresh keeps the last valid list; if nothing loaded yet, an error notice is shown.
  * - Members are grouped by position (GROUPS below), keeping feed order within a group.
+ * - data-mode="preview" (home page) renders a TEXT-ONLY officer list (position + name) and
+ *   counts; photo URLs are never used. data-mode="full" (committee page) renders portraits.
+ * - The roster is not a live region; a one-line summary is announced through the separate
+ *   #committee-live-status element so a change does not re-read every member.
+ * - Logo fallbacks are decorative (alt=""), since the name is in the adjacent text.
  * - Overlapping refreshes are ordered: each request gets a sequence number and a response is
  *   applied only if no newer request has already been applied, so a slow older response can
  *   never overwrite newer (e.g. withdrawn) data.
@@ -12,6 +17,8 @@
   const root = document.getElementById("committee-live");
   if (!root) return;
   const fallback = root.dataset.fallback || "";
+  const preview = root.dataset.mode === "preview";
+  const status = document.getElementById("committee-live-status");
   let last = null;
   let issued = 0;
   let applied = 0;
@@ -115,13 +122,14 @@
       "ph" + (member.photo_url === fallback ? " ph-logo" : "")
     );
     image.src = member.photo_url;
-    image.alt = member.name;
+    image.alt = member.photo_url === fallback ? "" : member.name;
     image.loading = "lazy";
     image.width = 400;
     image.height = 500;
     if (fallback)
       image.onerror = () => {
         image.onerror = null;
+        image.alt = "";
         image.className = "ph ph-logo";
         image.src = fallback;
       };
@@ -149,6 +157,44 @@
       section.append(heading, ul);
       return section;
     }).filter(Boolean);
+  }
+
+  // Home page: officers as text only, other groups counted.
+  const OFFICERS = ["president", "vice", "secretary", "treasurer"];
+  function officers(members) {
+    const list = el("dl", "roster");
+    for (const g of GROUPS) {
+      if (!OFFICERS.includes(g.key)) continue;
+      for (const m of members) {
+        if (groupOf(m.title) !== g.key) continue;
+        const [nameMain, nameSub] = split(m.name);
+        const row = el("div");
+        const dd = el("dd", "", nameMain);
+        if (nameSub) dd.append(el("span", "", nameSub));
+        row.append(el("dt", "", split(m.title)[0]), dd);
+        list.append(row);
+      }
+    }
+    const count = (key) =>
+      members.filter((m) => groupOf(m.title) === key).length;
+    const parts = [
+      ["理事", count("member")],
+      ["查账", count("auditor")],
+      ["其他职位", count("other")],
+    ]
+      .filter(([, n]) => n)
+      .map(([label, n]) => `${label} ${n} 位`);
+    const total = el(
+      "p",
+      "roster-count",
+      (parts.length ? `另有${parts.join("、")}，` : "") +
+        `共 ${members.length} 位。`
+    );
+    return [list, total];
+  }
+
+  function announce(text) {
+    if (status) status.textContent = text;
   }
 
   function notice(text) {
@@ -179,27 +225,38 @@
           typeof member.title !== "string"
         )
           throw new Error("Invalid member");
-        return {
-          name: member.name,
-          title: member.title,
-          photo_url: safePhoto(member.photo_url),
-        };
+        return preview
+          ? { name: member.name, title: member.title }
+          : {
+              name: member.name,
+              title: member.title,
+              photo_url: safePhoto(member.photo_url),
+            };
       });
       if (seq < applied) return; // a newer response was already applied
       applied = seq;
       const key = JSON.stringify(members);
       if (key === last) return;
+      const first = last === null;
       last = key;
       root.replaceChildren(
         ...(members.length
-          ? groups(members)
+          ? preview
+            ? officers(members)
+            : groups(members)
           : [notice("暂无已发布的理事名单。")])
       );
       root.setAttribute("aria-busy", "false");
+      announce(
+        members.length
+          ? `${first ? "已载入" : "已更新"}理事名单，共 ${members.length} 位。`
+          : "暂无已发布的理事名单。"
+      );
     } catch (_) {
       if (last === null) {
         root.replaceChildren(notice("名单暂时无法加载，请稍后重试。"));
         root.setAttribute("aria-busy", "false");
+        announce("名单暂时无法加载，请稍后重试。");
       }
     }
   }

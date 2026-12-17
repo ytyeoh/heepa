@@ -1,0 +1,32 @@
+{{/* Home page council section: TEXT ONLY (position + name), no portraits.
+Live: same public feed as the committee page, rendered by committee-live.js
+in preview mode. Snapshot: data/committee_current.json. Neither: link only
+(no names are invented). */}}
+{{ $api := site.Params.committeeApi }}
+{{ if $api }}{{ if not (hasPrefix $api `https://`) }}{{ errorf `params.committeeApi must be an https:// URL` }}{{ end }}{{ end }}
+<section class="section" id="council" aria-labelledby="council-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2 id="council-title">{{ with site.Data.committee_current }}{{ if not $api }}第{{ .term }}届{{ end }}{{ end }}理事会</h2>
+        <p class="sub">主要职位</p>
+      </div>
+    </div>
+    {{ if $api }}
+    <div id="committee-live" class="committee-preview" data-mode="preview" data-endpoint="{{ $api }}" aria-busy="true">
+      <p>正在加载理事名单…</p>
+    </div>
+    <noscript><p>请启用 JavaScript 查看现届名单。</p></noscript>
+    <script src="{{ `js/committee-live.js` | relURL }}" defer></script>
+    {{ else }}
+    {{ with site.Data.committee_current }}
+    {{ partial "committee/preview.html" (dict "rows" (partial "committee/rows.html" (dict "members" .members "feed" true))) }}
+    {{ else }}
+    <p>现届名单更新中。</p>
+    {{ end }}
+    {{ end }}
+    <div class="roster-foot">
+      <a class="btn btn-secondary" href="{{ `committee/current/` | relURL }}">查看完整理事会名单与照片 →</a>
+    </div>
+  </div>
+</section>

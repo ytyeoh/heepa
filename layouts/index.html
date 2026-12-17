@@ -89,18 +89,8 @@
     </div>
   </section>
 
-  {{- partial "latest.html" . -}}
-
-  <section class="section" id="council" aria-labelledby="council-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="council-title">理事会</h2>
-        <a class="btn btn-secondary" href="{{ `committee/current/` | relURL }}"
-          >查看完整理事会名单与照片 →</a
-        >
-      </div>
-    </div>
-  </section>
+  {{- partial "latest.html" . -}} {{- partial "committee/home-preview.html" .
+  -}}
 
   <section class="section alt" id="about" aria-labelledby="about-title">
     <div class="wrap about">

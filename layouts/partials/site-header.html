@@ -54,6 +54,17 @@ entry. */}} {{ $page := . }}
       btn.setAttribute("aria-expanded", String(open));
     };
     btn.addEventListener("click", () => set(!nav.classList.contains("open")));
+    // Close when keyboard focus or a click leaves the header, so the open
+    // dropdown never covers the control that now has focus.
+    const header = btn.closest("header");
+    header.addEventListener("focusout", (e) => {
+      if (nav.classList.contains("open") && !header.contains(e.relatedTarget))
+        set(false);
+    });
+    document.addEventListener("click", (e) => {
+      if (nav.classList.contains("open") && !header.contains(e.target))
+        set(false);
+    });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && nav.classList.contains("open")) {
         set(false);
